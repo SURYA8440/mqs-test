@@ -1,0 +1,472 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProExam | Competitive Testing Portal</title>
+    <style>
+        :root {
+            --primary-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --accent-color: #6c5ce7;
+            --success: #00b894;
+            --danger: #d63031;
+            --warning: #feca57;
+            --gray: #dfe6e9;
+        }
+
+        [data-theme="dark"] {
+            --primary-bg: linear-gradient(135deg, #2d3436 0%, #000000 100%);
+            --card-bg: #2d3436;
+            --text-color: #f5f6fa;
+            --gray: #4b4b4b;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-bg);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        /* Header & Navbar */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Main Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 992px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--gray);
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            border-radius: 4px;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .option {
+            padding: 12px 20px;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .option:hover { background: var(--gray); }
+        .option.selected {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        /* Sidebar / Palette */
+        .sidebar {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .palette-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            border: none;
+            background: var(--gray);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .palette-btn.answered { background: var(--success); color: white; }
+        .palette-btn.review { background: var(--warning); color: white; }
+        .palette-btn.current { border: 2px solid var(--accent-color); }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-bottom: 50px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .btn-prev { background: #636e72; color: white; }
+        .btn-next { background: var(--accent-color); color: white; }
+        .btn-submit { background: var(--success); color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Results Screen */
+        #result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 1s;
+        }
+
+        .result-card {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 10px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 20px auto;
+            font-weight: bold;
+        }
+
+        .badge-animation {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+            display: block;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid white;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h2 style="margin:0">ProExam Portal</h2>
+        <small id="user-status">Candidate: Guest User</small>
+    </div>
+    <div style="text-align: center;">
+        <h3 id="timer" style="margin:0">Time Left: 60:00</h3>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓 Dark Mode</button>
+</header>
+
+<div class="container" id="exam-container">
+    <main>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <div id="question-area">
+            </div>
+
+        <div class="controls">
+            <button class="btn btn-prev" id="prev-btn" onclick="changePage(-1)">Previous</button>
+            <button class="btn btn-next" id="next-btn" onclick="changePage(1)">Next</button>
+            <button class="btn btn-submit" id="submit-btn" onclick="showResults()" disabled>Submit Test</button>
+        </div>
+    </main>
+
+    <aside class="sidebar">
+        <h4>Question Palette</h4>
+        <div class="palette" id="palette-grid"></div>
+        <hr>
+        <div style="font-size: 0.8rem; line-height: 2;">
+            <span style="display:inline-block; width:15px; height:15px; background:var(--success)"></span> Answered<br>
+            <span style="display:inline-block; width:15px; height:15px; background:var(--warning)"></span> Marked for Review<br>
+            <span style="display:inline-block; width:15px; height:15px; background:var(--gray)"></span> Not Visited
+        </div>
+    </aside>
+</div>
+
+<div id="result-screen">
+    <div class="result-card">
+        <h1 id="perf-msg">Test Completed!</h1>
+        <div id="badge" class="badge-animation"></div>
+        <div class="score-circle" id="final-score-display">0/50</div>
+        
+        <table style="width:100%; text-align: left; margin-top: 20px; border-collapse: collapse;">
+            <tr><td>Total Questions:</td><td id="res-total" style="text-align:right">50</td></tr>
+            <tr><td>Attempted:</td><td id="res-attempted" style="text-align:right">0</td></tr>
+            <tr><td>Correct Answers (+1):</td><td id="res-right" style="text-align:right; color:green">0</td></tr>
+            <tr><td>Wrong Answers (-1/3):</td><td id="res-wrong" style="text-align:right; color:red">0</td></tr>
+            <tr><td>Skipped:</td><td id="res-skipped" style="text-align:right">0</td></tr>
+            <tr style="border-top: 2px solid #eee; font-weight:bold">
+                <td>Final Grade:</td><td id="res-grade" style="text-align:right">0.00</td>
+            </tr>
+        </table>
+        
+        <button class="btn btn-next" style="margin-top:20px" onclick="location.reload()">Restart Test</button>
+    </div>
+</div>
+
+<audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+
+<script>
+    // 1. DATA: 50 Questions
+    const questions = [];
+    for(let i=1; i<=50; i++) {
+        questions.push({
+            id: i,
+            text: `Question ${i}: Which of the following is a primary feature of competitive programming?`,
+            options: ["Speed and Accuracy", "Graphic Design", "Video Editing", "Social Media"],
+            correct: 0, // Index of correct option
+            userAnswer: null,
+            isReview: false
+        });
+    }
+
+    // State Management
+    let currentPage = 0;
+    const questionsPerPage = 4;
+    let timeLeft = 3600; // 60 minutes
+    let timerInterval;
+
+    // Initialization
+    function init() {
+        renderQuestions();
+        renderPalette();
+        startTimer();
+        updateProgress();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const current = body.getAttribute('data-theme');
+        body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    // Rendering Logic
+    function renderQuestions() {
+        const area = document.getElementById('question-area');
+        area.innerHTML = '';
+        
+        const start = currentPage * questionsPerPage;
+        const end = start + questionsPerPage;
+        const slice = questions.slice(start, end);
+
+        slice.forEach((q) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between">
+                    <strong>Question ${q.id}</strong>
+                    <button onclick="toggleReview(${q.id})" style="background:none; border:1px solid #aaa; border-radius:4px; cursor:pointer">
+                        ${q.isReview ? '★ Unmark' : '☆ Review'}
+                    </button>
+                </div>
+                <p>${q.text}</p>
+                <div class="options-grid">
+                    ${q.options.map((opt, idx) => `
+                        <div class="option ${q.userAnswer === idx ? 'selected' : ''}" 
+                             onclick="selectOption(${q.id}, ${idx})">
+                            ${String.fromCharCode(65 + idx)}. ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            area.appendChild(card);
+        });
+
+        document.getElementById('prev-btn').disabled = currentPage === 0;
+        document.getElementById('next-btn').hidden = end >= questions.length;
+    }
+
+    function renderPalette() {
+        const grid = document.getElementById('palette-grid');
+        grid.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'palette-btn';
+            if(q.userAnswer !== null) btn.classList.add('answered');
+            if(q.isReview) btn.classList.add('review');
+            if(Math.floor(idx/questionsPerPage) === currentPage) btn.classList.add('current');
+            
+            btn.innerText = q.id;
+            btn.onclick = () => {
+                currentPage = Math.floor(idx / questionsPerPage);
+                renderQuestions();
+                renderPalette();
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    // User Actions
+    function selectOption(qId, optIdx) {
+        const q = questions.find(item => item.id === qId);
+        q.userAnswer = optIdx;
+        checkSubmissionStatus();
+        renderQuestions();
+        renderPalette();
+        updateProgress();
+    }
+
+    function toggleReview(qId) {
+        const q = questions.find(item => item.id === qId);
+        q.isReview = !q.isReview;
+        renderQuestions();
+        renderPalette();
+    }
+
+    function changePage(step) {
+        currentPage += step;
+        renderQuestions();
+        renderPalette();
+        window.scrollTo(0,0);
+    }
+
+    function updateProgress() {
+        const attempted = questions.filter(q => q.userAnswer !== null).length;
+        const prog = (attempted / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = prog + '%';
+    }
+
+    function checkSubmissionStatus() {
+        const attempted = questions.some(q => q.userAnswer !== null);
+        document.getElementById('submit-btn').disabled = !attempted;
+    }
+
+    // Results Logic
+    function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById('exam-container').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        let attempted = 0;
+        let right = 0;
+        let wrong = 0;
+
+        questions.forEach(q => {
+            if(q.userAnswer !== null) {
+                attempted++;
+                if(q.userAnswer === q.correct) right++;
+                else wrong++;
+            }
+        });
+
+        const negMarks = (wrong * (1/3)).toFixed(2);
+        const finalScore = (right - negMarks).toFixed(2);
+        const percent = (right / questions.length) * 100;
+
+        // Fill table
+        document.getElementById('res-attempted').innerText = attempted;
+        document.getElementById('res-right').innerText = right;
+        document.getElementById('res-wrong').innerText = wrong;
+        document.getElementById('res-skipped').innerText = questions.length - attempted;
+        document.getElementById('res-grade').innerText = finalScore;
+        document.getElementById('final-score-display').innerText = `${finalScore}/${questions.length}`;
+
+        // Feedback Logic
+        const badge = document.getElementById('badge');
+        if(percent >= 90) {
+            badge.innerText = "EXCELLENT!";
+            badge.style.color = "#6c5ce7";
+            badge.style.animation = "bounce 1s infinite";
+        } else if (percent >= 80) {
+            badge.innerText = "BETTER!";
+            badge.style.color = "#00b894";
+            badge.style.animation = "bounce 1.5s infinite";
+        } else if (percent >= 70) {
+            badge.innerText = "GOOD!";
+            badge.style.color = "#feca57";
+        } else {
+            badge.innerText = "KEEP PRACTICING!";
+        }
+
+        document.getElementById('successSound').play().catch(e => console.log("Audio play blocked"));
+    }
+
+    init();
+</script>
+
+</body>
+</html>
